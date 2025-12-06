@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Treasure Hunt Playground</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎯 AI Treasure Hunt Playground</h1>
+            <p>Watch AI agents learn to find treasure using reinforcement learning and pathfinding algorithms</p>
+            <div class="status-indicator" id="connectionStatus">
+                <span class="status-dot"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left Column: Grid Visualization -->
+            <div class="grid-section">
+                <div class="panel grid-container">
+                    <canvas id="gridCanvas" class="grid-canvas"></canvas>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="panel">
+                    <h3>📊 Performance Metrics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="label">Episode</div>
+                            <div class="value" id="episodeCount">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Total Reward</div>
+                            <div class="value" id="totalReward">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Steps</div>
+                            <div class="value" id="stepCount">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Epsilon (ε)</div>
+                            <div class="value" id="epsilonValue">0.30</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="rewardChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Controls -->
+            <div class="controls-section">
+                <!-- Algorithm Selection -->
+                <div class="panel control-section">
+                    <h3>🤖 Algorithm</h3>
+                    <div class="algorithm-selector">
+                        <div class="algorithm-btn active" data-algorithm="qlearning">
+                            <div class="name">Q-Learning</div>
+                            <div class="description">Learns optimal policy</div>
+                        </div>
+                        <div class="algorithm-btn" data-algorithm="bfs">
+                            <div class="name">BFS</div>
+                            <div class="description">Breadth-first search</div>
+                        </div>
+                        <div class="algorithm-btn" data-algorithm="astar">
+                            <div class="name">A*</div>
+                            <div class="description">Heuristic search</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Training Controls -->
+                <div class="panel control-section">
+                    <h3>🎮 Training Controls</h3>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="startTrainingBtn">
+                            ▶️ Start Training
+                        </button>
+                        <button class="btn btn-danger" id="stopTrainingBtn" disabled>
+                            ⏸️ Stop
+                        </button>
+                        <button class="btn btn-secondary" id="stepBtn">
+                            ⏭️ Step
+                        </button>
+                    </div>
+                    <div class="btn-group" style="margin-top: 1rem;">
+                        <button class="btn btn-secondary" id="resetBtn">
+                            🔄 Reset
+                        </button>
+                        <button class="btn btn-secondary" id="runPathfindingBtn">
+                            🎯 Run Pathfinding
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hyperparameters -->
+                <div class="panel control-section">
+                    <h3>⚙️ Hyperparameters</h3>
+
+                    <div class="slider-control">
+                        <label>
+                            <span>Learning Rate (α)</span>
+                            <span class="value" id="alphaValue">0.50</span>
+                        </label>
+                        <input type="range" id="alphaSlider" min="0.01" max="1" step="0.01" value="0.5">
+                    </div>
+
+                    <div class="slider-control">
+                        <label>
+                            <span>Discount Factor (γ)</span>
+                            <span class="value" id="gammaValue">0.90</span>
+                        </label>
+                        <input type="range" id="gammaSlider" min="0.01" max="0.99" step="0.01" value="0.9">
+                    </div>
+
+                    <div class="slider-control">
+                        <label>
+                            <span>Exploration (ε)</span>
+                            <span class="value" id="epsilonSliderValue">0.30</span>
+                        </label>
+                        <input type="range" id="epsilonSlider" min="0.01" max="1" step="0.01" value="0.3">
+                    </div>
+
+                    <button class="btn btn-success" id="applyHyperparamsBtn" style="width: 100%; margin-top: 1rem;">
+                        ✅ Apply Changes
+                    </button>
+                </div>
+
+                <!-- Environment Configuration -->
+                <div class="panel control-section">
+                    <h3>🌍 Environment</h3>
+
+                    <div class="slider-control">
+                        <label>
+                            <span>Grid Size</span>
+                            <span class="value" id="gridSizeValue">6</span>
+                        </label>
+                        <input type="range" id="gridSizeSlider" min="4" max="10" step="1" value="6">
+                    </div>
+
+                    <div class="slider-control">
+                        <label>
+                            <span>Treasures</span>
+                            <span class="value" id="treasuresValue">2</span>
+                        </label>
+                        <input type="range" id="treasuresSlider" min="1" max="5" step="1" value="2">
+                    </div>
+
+                    <div class="slider-control">
+                        <label>
+                            <span>Obstacles</span>
+                            <span class="value" id="obstaclesValue">4</span>
+                        </label>
+                        <input type="range" id="obstaclesSlider" min="0" max="10" step="1" value="4">
+                    </div>
+
+                    <button class="btn btn-success" id="applyEnvBtn" style="width: 100%; margin-top: 1rem;">
+                        🔄 Apply & Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/grid-renderer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/metrics-dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
